@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiplink — 配信画面にワイプ広告を</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --color-text-primary: #1a1a1a;
+    --color-text-secondary: #555;
+    --color-text-tertiary: #999;
+    --color-text-info: #185FA5;
+    --color-text-success: #3B6D11;
+    --color-bg: #fff;
+    --color-bg-secondary: #f5f5f3;
+    --color-bg-info: #E6F1FB;
+    --color-bg-success: #EAF3DE;
+    --color-border: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.2);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+  body { font-family: 'Noto Sans JP', sans-serif; color: var(--color-text-primary); background: var(--color-bg); line-height: 1.7; }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; }
+  .logo span { color: var(--color-text-info); }
+  nav { padding: 1rem 1.5rem; border-bottom: 0.5px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; }
+  .nav-cta { font-size: 13px; font-weight: 500; color: var(--color-text-info); cursor: pointer; background: none; border: none; font-family: 'Noto Sans JP', sans-serif; }
+  .hero { padding: 4rem 1.5rem 3rem; text-align: center; border-bottom: 0.5px solid var(--color-border); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: .08em; padding: 4px 12px; border-radius: 20px; background: var(--color-bg-info); color: var(--color-text-info); margin-bottom: 1.5rem; }
+  .hero-title { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; line-height: 1.15; margin-bottom: 1rem; }
+  .hero-title span { color: var(--color-text-info); }
+  .hero-sub { font-size: 15px; color: var(--color-text-secondary); max-width: 480px; margin: 0 auto 2rem; }
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { padding: 12px 28px; border-radius: var(--radius-lg); background: var(--color-text-primary); color: #fff; font-size: 14px; font-weight: 500; border: none; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; }
+  .btn-outline { padding: 12px 28px; border-radius: var(--radius-lg); background: transparent; color: var(--color-text-primary); font-size: 14px; font-weight: 500; border: 0.5px solid var(--color-border-secondary); cursor: pointer; font-family: 'Noto Sans JP', sans-serif; }
+  .mockup-wrap { padding: 2.5rem 1.5rem; border-bottom: 0.5px solid var(--color-border); }
+  .mockup-label { font-size: 12px; color: var(--color-text-tertiary); text-align: center; margin-bottom: 1rem; letter-spacing: .05em; }
+  .stream-screen { background: var(--color-bg-secondary); border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); max-width: 480px; margin: 0 auto; aspect-ratio: 16/9; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .stream-main { width: 100%; height: 100%; background: #111; display: flex; align-items: center; justify-content: center; }
+  .stream-label { color: #555; font-size: 13px; }
+  .wipe-ad { position: absolute; bottom: 12px; right: 12px; width: 28%; aspect-ratio: 16/9; background: #fff; border: 1.5px solid var(--color-text-info); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; }
+  .wipe-ad-tag { font-size: 8px; color: var(--color-text-info); letter-spacing: .05em; }
+  .wipe-ad-name { font-size: 10px; font-weight: 500; }
+  .pulse { animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.6;} }
+  .section { padding: 2.5rem 1.5rem; border-bottom: 0.5px solid var(--color-border); }
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: .1em; color: var(--color-text-tertiary); margin-bottom: .5rem; }
+  .section-title { font-size: 20px; font-weight: 500; margin-bottom: 1.5rem; }
+  .flow { display: flex; flex-direction: column; gap: 12px; }
+  .flow-step { display: flex; align-items: flex-start; gap: 14px; padding: 1rem 1.25rem; background: #fff; border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--color-bg-info); color: var(--color-text-info); font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-title { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .step-desc { font-size: 13px; color: var(--color-text-secondary); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .card { background: #fff; border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.25rem; }
+  .card-icon { width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--color-bg-secondary); display: flex; align-items: center; justify-content: center; margin-bottom: .75rem; font-size: 16px; }
+  .card-title { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .card-desc { font-size: 13px; color: var(--color-text-secondary); }
+  .price-card { background: #fff; border: 2px solid var(--color-text-info); border-radius: var(--radius-lg); padding: 1.5rem; max-width: 400px; margin: 0 auto; }
+  .price-badge { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--color-bg-info); color: var(--color-text-info); margin-bottom: 1rem; }
+  .price-formula { font-size: 22px; font-weight: 500; margin-bottom: .5rem; }
+  .price-example { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+  .price-divider { height: 0.5px; background: var(--color-border); margin: 1rem 0; }
+  .price-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+  .price-row span:first-child { color: var(--color-text-secondary); }
+  .strength-list { display: flex; flex-direction: column; gap: 10px; }
+  .strength-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
+  .check { width: 20px; height: 20px; border-radius: 50%; background: var(--color-bg-success); color: var(--color-text-success); font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .cta-section { padding: 3rem 1.5rem; text-align: center; }
+  .cta-title { font-size: 22px; font-weight: 500; margin-bottom: .75rem; }
+  .cta-sub { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 2rem; }
+  .form-embed { max-width: 640px; margin: 0 auto; }
+  .form-embed iframe { width: 100%; border: none; border-radius: var(--radius-lg); min-height: 520px; }
+  .cta-note { font-size: 12px; color: var(--color-text-tertiary); margin-top: .75rem; }
+  footer { padding: 1.5rem; text-align: center; border-top: 0.5px solid var(--color-border); }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; margin-bottom: .5rem; }
+  .footer-logo span { color: var(--color-text-info); }
+  .footer-note { font-size: 12px; color: var(--color-text-tertiary); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Wip<span>link</span></div>
+  <button class="nav-cta" onclick="document.querySelector('.cta-section').scrollIntoView({behavior:'smooth'})">事前登録 →</button>
+</nav>
+
+<div class="hero">
+  <div class="badge">WIPLINK — 事前登録受付中</div>
+  <h1 class="hero-title">配信画面に<span>ワイプ広告</span>を。<br>誰でも広告主に。</h1>
+  <p class="hero-sub">配信者と広告主をシンプルにつなぐマッチングプラットフォーム。視聴体験を損なわない新しい広告のかたち。</p>
+  <div class="btn-row">
+    <button class="btn-primary" onclick="document.querySelector('.cta-section').scrollIntoView({behavior:'smooth'})">事前登録する</button>
+    <button class="btn-outline" onclick="document.querySelector('#how').scrollIntoView({behavior:'smooth'})">仕組みを見る</button>
+  </div>
+</div>
+
+<div class="mockup-wrap">
+  <p class="mockup-label">配信画面イメージ</p>
+  <div class="stream-screen">
+    <div class="stream-main"><span class="stream-label">配信中...</span></div>
+    <div class="wipe-ad pulse">
+      <div class="wipe-ad-tag">AD</div>
+      <div class="wipe-ad-name">○○ストア</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="how">
+  <p class="section-label">HOW IT WORKS</p>
+  <p class="section-title">3ステップで始められる</p>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <div>
+        <p class="step-title">広告主が出稿</p>
+        <p class="step-desc">紹介したい商品・サービスの素材をアップロードし、予算と期間を設定するだけ。</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <div>
+        <p class="step-title">配信者とマッチング</p>
+        <p class="step-desc">ジャンルや登録者数をもとに自動マッチング。配信者が承認すれば契約成立。</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <div>
+        <p class="step-title">配信中にワイプ表示</p>
+        <p class="step-desc">OBSなどの配信ソフトに連携するだけ。配信中、画面の隅に広告ワイプが自動で表示される。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="section-label">FOR WHOM</p>
+  <p class="section-title">こんな方に</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">🎮</div>
+      <p class="card-title">小〜中規模の配信者</p>
+      <p class="card-desc">登録者数が少なくても収益化できる。配信を続けるモチベーションに。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏪</div>
+      <p class="card-title">中小企業・個人事業主</p>
+      <p class="card-desc">大手広告費は払えない。でも確実にターゲット層へリーチしたい。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">👁</div>
+      <p class="card-title">広告ブロック層へも届く</p>
+      <p class="card-desc">YouTube Premiumユーザーにもリーチ可能。既存広告が届かない層へ。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="section-label">PRICING</p>
+  <p class="section-title">シンプルな料金体系</p>
+  <div class="price-card">
+    <div class="price-badge">広告料の目安</div>
+    <p class="price-formula">登録者数 × 1円</p>
+    <p class="price-example">例：登録者1万人の配信者 → 1万円／回</p>
+    <div class="price-divider"></div>
+    <div class="price-row"><span>登録者 1,000人</span><span>1,000円〜</span></div>
+    <div class="price-row"><span>登録者 10,000人</span><span>10,000円〜</span></div>
+    <div class="price-row"><span>登録者 100,000人</span><span>100,000円〜</span></div>
+    <div class="price-divider"></div>
+    <p class="step-desc" style="font-size:12px;">※ 掲載期間・回数により変動します。詳細はお問い合わせください。</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="section-label">STRENGTHS</p>
+  <p class="section-title">このサービスの強み</p>
+  <div class="strength-list">
+    <div class="strength-item"><div class="check">✓</div><span>視聴を強制停止させない。視聴体験を守りながら広告を届ける。</span></div>
+    <div class="strength-item"><div class="check">✓</div><span>広告ブロッカー・YouTube Premiumユーザーにもリーチ可能。</span></div>
+    <div class="strength-item"><div class="check">✓</div><span>数百円〜出稿できる。個人店舗や地方企業でも使える広告枠。</span></div>
+    <div class="strength-item"><div class="check">✓</div><span>配信者のファンに届く。信頼関係を活かした高親和性の広告。</span></div>
+    <div class="strength-item"><div class="check">✓</div><span>登録者数に連動したわかりやすい料金。予算管理がしやすい。</span></div>
+  </div>
+</div>
+
+<div class="cta-section">
+  <p class="cta-title">事前登録して、最初のユーザーになる</p>
+  <p class="cta-sub">配信者・広告主どちらでも登録できます。サービス開始時に優先的にご案内します。</p>
+
+  <div class="form-embed">
+    <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdPnzsfXvuebjyGf-_PdSH_-sPfdD6B6synagK7EZ8cNreh0A/viewform?usp=publish-editor" title="Wiplink 事前登録フォーム"></iframe>
+  </div>
+
+  <p class="cta-note">※ スパムメールは送りません。登録解除はいつでも可能です。</p>
+</div>
+
+<footer>
+  <div class="footer-logo">Wip<span>link</span></div>
+  <p class="footer-note">© 2025 Wiplink. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
